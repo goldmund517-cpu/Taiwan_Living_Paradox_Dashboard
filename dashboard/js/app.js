@@ -158,23 +158,42 @@ function initGrandCross() {
         smooth: true,
         tooltip: { valueFormatter: val => `${val} 萬人` },
         markPoint: {
-          symbol: 'roundRect',
-          symbolSize: [156, 52],
-          symbolOffset: [0, -34],
           data: [
             {
-              name: '死亡交叉',
+              name: '死亡交叉點位',
               coord: ['2020', 16.5],
-              value: '2020 死亡交叉\n(出生低於死亡)',
-              itemStyle: { color: '#be123c', borderColor: '#fecdd3', borderWidth: 2 },
-              label: { fontSize: 13, fontWeight: 'bold', color: '#fff', lineHeight: 18 }
+              symbol: 'circle',
+              symbolSize: 12,
+              itemStyle: { color: '#be123c', borderColor: '#fff', borderWidth: 2.5 },
+              label: { show: false }
             },
             {
-              name: '跌破十萬',
+              name: '死亡交叉氣球',
+              coord: ['2020', 16.5],
+              symbol: 'path://M10,0 H150 A10,10 0 0 1 160,10 V38 A10,10 0 0 1 150,48 H88 L80,60 L72,48 H10 A10,10 0 0 1 0,38 V10 A10,10 0 0 1 10,0 Z',
+              symbolSize: [158, 56],
+              symbolOffset: [0, -34],
+              value: '2020 死亡交叉\n(出生低於死亡)',
+              itemStyle: { color: '#be123c', shadowBlur: 8, shadowColor: 'rgba(190,18,60,0.28)' },
+              label: { fontSize: 12.5, fontWeight: 'bold', color: '#fff', lineHeight: 17, offset: [0, -4] }
+            },
+            {
+              name: '跌破十萬點位',
               coord: ['2026(推估)', 9.44],
+              symbol: 'circle',
+              symbolSize: 12,
+              itemStyle: { color: '#b91c1c', borderColor: '#fff', borderWidth: 2.5 },
+              label: { show: false }
+            },
+            {
+              name: '跌破十萬氣球',
+              coord: ['2026(推估)', 9.44],
+              symbol: 'path://M10,0 H122 A10,10 0 0 1 132,10 V36 A10,10 0 0 1 122,46 H74 L66,58 L58,46 H10 A10,10 0 0 1 0,36 V10 A10,10 0 0 1 10,0 Z',
+              symbolSize: [128, 52],
+              symbolOffset: [-12, -32],
               value: '2026 推估\n僅 9.44 萬人',
-              itemStyle: { color: '#b91c1c', borderColor: '#fecaca', borderWidth: 2 },
-              label: { fontSize: 13, fontWeight: 'bold', color: '#fff', lineHeight: 17 }
+              itemStyle: { color: '#b91c1c', shadowBlur: 8, shadowColor: 'rgba(185,28,28,0.28)' },
+              label: { fontSize: 12.5, fontWeight: 'bold', color: '#fff', lineHeight: 16, offset: [0, -4] }
             }
           ]
         },
@@ -875,6 +894,86 @@ function initGlobalTFR() {
 
   const tfrYears = ['2000', '2005', '2010', '2015', '2020', '2024/25'];
 
+  const economies = [
+    { name: '台灣 (焦點)', short: '台灣', color: '#e11d48', width: 4.5, type: 'solid', symbolSize: 9, z: 10, data: [1.68, 1.12, 0.90, 1.18, 0.99, 0.87], highlight: true },
+    { name: '韓國',        short: '韓國', color: '#7c3aed', width: 3.5, type: 'solid', symbolSize: 7, z: 5,  data: [1.48, 1.09, 1.23, 1.24, 0.84, 0.72] },
+    { name: '新加坡',      short: '新加坡', color: '#0891b2', width: 2.5, type: 'dashed', symbolSize: 6, z: 4, data: [1.60, 1.26, 1.15, 1.24, 1.10, 0.97] },
+    { name: '香港',        short: '香港', color: '#d97706', width: 2.5, type: 'dashed', symbolSize: 6, z: 4, data: [1.03, 0.96, 1.13, 1.20, 0.87, 0.75] },
+    { name: '日本',        short: '日本', color: '#475569', width: 3,   type: 'solid', symbolSize: 7, z: 4,  data: [1.36, 1.26, 1.39, 1.45, 1.33, 1.20] },
+    { name: '中國大陸',    short: '中國大陸', color: '#dc2626', width: 2.5, type: 'solid', symbolSize: 6, z: 4, data: [1.62, 1.61, 1.63, 1.67, 1.28, 1.00] },
+    { name: '美國',        short: '美國', color: '#0284c7', width: 2.8, type: 'dotted', symbolSize: 6, z: 4, data: [2.06, 2.05, 1.93, 1.84, 1.64, 1.62] },
+    { name: 'OECD平均',    short: 'OECD平均', color: '#059669', width: 2.5, type: 'dotted', symbolSize: 6, z: 4, data: [1.65, 1.63, 1.74, 1.68, 1.59, 1.50] }
+  ];
+
+  const series = economies.map(ec => {
+    const s = {
+      name: ec.name,
+      type: 'line',
+      data: ec.data,
+      itemStyle: { color: ec.color },
+      lineStyle: { width: ec.width, type: ec.type },
+      symbol: 'circle',
+      symbolSize: ec.symbolSize,
+      smooth: true,
+      z: ec.z,
+      endLabel: {
+        show: true,
+        distance: 10,
+        formatter: params => `{dot|●} {txt|${ec.short} ${params.value}}`,
+        rich: {
+          dot: { color: ec.color, fontSize: ec.highlight ? 15 : 13, fontWeight: 'bold' },
+          txt: {
+            color: ec.highlight ? '#be123c' : '#0f172a',
+            fontSize: ec.highlight ? 14 : 13,
+            fontWeight: 'bold',
+            backgroundColor: ec.highlight ? '#ffe4e6' : 'rgba(255,255,255,0.88)',
+            borderColor: ec.highlight ? '#fb7185' : '#e2e8f0',
+            borderWidth: 1,
+            borderRadius: 12,
+            padding: [3, 8]
+          }
+        }
+      },
+      labelLayout: {
+        moveOverlap: 'shiftY'
+      }
+    };
+
+    if (ec.highlight) {
+      s.markLine = {
+        silent: true,
+        symbol: 'none',
+        lineStyle: { color: '#475569', type: 'dotted', width: 2 },
+        data: [
+          {
+            yAxis: 2.1,
+            lineStyle: { color: '#059669', width: 2.5, type: 'dashed' },
+            label: {
+              formatter: '1 對夫妻至少要生 2 個小孩，人口才不會變少（2.1 人平衡線）',
+              position: 'insideStartTop',
+              color: '#065f46',
+              fontSize: 13,
+              fontWeight: 'bold'
+            }
+          },
+          {
+            yAxis: 1.0,
+            lineStyle: { color: '#e11d48', width: 2.5, type: 'dashed' },
+            label: {
+              formatter: '生不到 1 個小孩（每過一代人口直接腰斬！）',
+              position: 'insideStartBottom',
+              color: '#be123c',
+              fontSize: 13,
+              fontWeight: 'bold'
+            }
+          }
+        ]
+      };
+    }
+
+    return s;
+  });
+
   const option = {
     tooltip: {
       trigger: 'axis',
@@ -884,14 +983,15 @@ function initGlobalTFR() {
       valueFormatter: val => `平均生 ${val} 個小孩`
     },
     legend: {
-      data: ['台灣 (焦點)', '韓國', '新加坡', '香港', '日本', '中國大陸', '美國', 'OECD平均'],
+      data: economies.map(e => e.name),
       bottom: 0,
       textStyle: { fontSize: 13, fontWeight: 'bold', color: '#1e293b' }
     },
-    grid: { left: '8%', right: '7%', top: '12%', bottom: '16%' },
+    grid: { left: '7%', right: '16%', top: '12%', bottom: '16%' },
     xAxis: {
       type: 'category',
       data: tfrYears,
+      boundaryGap: false,
       axisLine: { lineStyle: { color: '#64748b', width: 1.5 } },
       axisLabel: { color: '#0f172a', fontSize: 14, fontWeight: 'bold' }
     },
@@ -904,110 +1004,7 @@ function initGlobalTFR() {
       axisLabel: { color: '#1e293b', fontSize: 13, fontWeight: 'bold', formatter: '{value} 個' },
       splitLine: { lineStyle: { type: 'dashed', color: '#cbd5e1' } }
     },
-    series: [
-      {
-        name: '台灣 (焦點)',
-        type: 'line',
-        data: [1.68, 1.12, 0.90, 1.18, 0.99, 0.87],
-        itemStyle: { color: '#e11d48' },
-        lineStyle: { width: 4.5 },
-        symbolSize: 9,
-        smooth: true,
-        z: 10,
-        markLine: {
-          silent: true,
-          symbol: 'none',
-          lineStyle: { color: '#475569', type: 'dotted', width: 2 },
-          data: [
-            {
-              yAxis: 2.1,
-              lineStyle: { color: '#059669', width: 2.5, type: 'dashed' },
-              label: {
-                formatter: '1 對夫妻至少要生 2 個小孩，人口才不會變少（2.1 人平衡線）',
-                position: 'insideEndTop',
-                color: '#065f46',
-                fontSize: 13,
-                fontWeight: 'bold'
-              }
-            },
-            {
-              yAxis: 1.0,
-              lineStyle: { color: '#e11d48', width: 2.5, type: 'dashed' },
-              label: {
-                formatter: '生不到 1 個小孩（每過一代人口直接腰斬！）',
-                position: 'insideEndBottom',
-                color: '#be123c',
-                fontSize: 13,
-                fontWeight: 'bold'
-              }
-            }
-          ]
-        }
-      },
-      {
-        name: '韓國',
-        type: 'line',
-        data: [1.48, 1.09, 1.23, 1.24, 0.84, 0.72],
-        itemStyle: { color: '#7c3aed' },
-        lineStyle: { width: 3.5 },
-        symbolSize: 7,
-        smooth: true
-      },
-      {
-        name: '新加坡',
-        type: 'line',
-        data: [1.60, 1.26, 1.15, 1.24, 1.10, 0.97],
-        itemStyle: { color: '#0891b2' },
-        lineStyle: { width: 2.5, type: 'dashed' },
-        symbolSize: 6,
-        smooth: true
-      },
-      {
-        name: '香港',
-        type: 'line',
-        data: [1.03, 0.96, 1.13, 1.20, 0.87, 0.75],
-        itemStyle: { color: '#d97706' },
-        lineStyle: { width: 2.5, type: 'dashed' },
-        symbolSize: 6,
-        smooth: true
-      },
-      {
-        name: '日本',
-        type: 'line',
-        data: [1.36, 1.26, 1.39, 1.45, 1.33, 1.20],
-        itemStyle: { color: '#475569' },
-        lineStyle: { width: 3 },
-        symbolSize: 7,
-        smooth: true
-      },
-      {
-        name: '中國大陸',
-        type: 'line',
-        data: [1.62, 1.61, 1.63, 1.67, 1.28, 1.00],
-        itemStyle: { color: '#dc2626' },
-        lineStyle: { width: 2.5 },
-        symbolSize: 6,
-        smooth: true
-      },
-      {
-        name: '美國',
-        type: 'line',
-        data: [2.06, 2.05, 1.93, 1.84, 1.64, 1.62],
-        itemStyle: { color: '#0284c7' },
-        lineStyle: { width: 2.8, type: 'dotted' },
-        symbolSize: 6,
-        smooth: true
-      },
-      {
-        name: 'OECD平均',
-        type: 'line',
-        data: [1.65, 1.63, 1.74, 1.68, 1.59, 1.50],
-        itemStyle: { color: '#059669' },
-        lineStyle: { width: 2.5, type: 'dotted' },
-        symbolSize: 6,
-        smooth: true
-      }
-    ]
+    series
   };
 
   chartGlobal.setOption(option);
