@@ -158,29 +158,47 @@ function initGrandCross() {
         smooth: true,
         tooltip: { valueFormatter: val => `${val} 萬人` },
         markPoint: {
-          symbolSize: 78,
+          symbol: 'roundRect',
+          symbolSize: [156, 52],
+          symbolOffset: [0, -34],
           data: [
             {
               name: '死亡交叉',
               coord: ['2020', 16.5],
-              value: '2020 死亡交叉\n(生不如死)',
-              itemStyle: { color: '#be123c' },
-              label: { fontSize: 12, fontWeight: 'bold', color: '#fff', lineHeight: 15 }
+              value: '2020 死亡交叉\n(出生低於死亡)',
+              itemStyle: { color: '#be123c', borderColor: '#fecdd3', borderWidth: 2 },
+              label: { fontSize: 13, fontWeight: 'bold', color: '#fff', lineHeight: 18 }
             },
             {
               name: '跌破十萬',
               coord: ['2026(推估)', 9.44],
-              value: '9.4 萬\n創歷史新低',
-              itemStyle: { color: '#b91c1c' },
-              label: { fontSize: 11, fontWeight: 'bold', color: '#fff', lineHeight: 14 }
+              value: '2026 推估\n僅 9.44 萬人',
+              itemStyle: { color: '#b91c1c', borderColor: '#fecaca', borderWidth: 2 },
+              label: { fontSize: 13, fontWeight: 'bold', color: '#fff', lineHeight: 17 }
             }
           ]
         },
         markLine: {
           silent: true,
           symbol: 'none',
-          lineStyle: { color: '#e11d48', type: 'dotted', width: 2 },
-          data: [{ xAxis: '2020', label: { formatter: '2020 出生低於死亡', position: 'insideEndTop', color: '#be123c', fontSize: 13, fontWeight: 'bold' } }]
+          lineStyle: { color: '#e11d48', type: 'dotted', width: 2.5 },
+          data: [{
+            xAxis: '2020',
+            label: {
+              rotate: 0,
+              formatter: '2020 出生低於死亡轉折點',
+              position: 'insideEndTop',
+              distance: 8,
+              color: '#be123c',
+              fontSize: 13,
+              fontWeight: 'bold',
+              backgroundColor: 'rgba(255, 241, 242, 0.95)',
+              borderColor: '#fda4af',
+              borderWidth: 1,
+              borderRadius: 6,
+              padding: [4, 8]
+            }
+          }]
         }
       },
       {
