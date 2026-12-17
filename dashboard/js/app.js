@@ -163,37 +163,49 @@ function initGrandCross() {
               name: '死亡交叉點位',
               coord: ['2020', 16.5],
               symbol: 'circle',
-              symbolSize: 12,
-              itemStyle: { color: '#be123c', borderColor: '#fff', borderWidth: 2.5 },
-              label: { show: false }
-            },
-            {
-              name: '死亡交叉氣球',
-              coord: ['2020', 16.5],
-              symbol: 'path://M10,0 H150 A10,10 0 0 1 160,10 V38 A10,10 0 0 1 150,48 H88 L80,60 L72,48 H10 A10,10 0 0 1 0,38 V10 A10,10 0 0 1 10,0 Z',
-              symbolSize: [158, 56],
-              symbolOffset: [0, -34],
-              value: '2020 死亡交叉\n(出生低於死亡)',
-              itemStyle: { color: '#be123c', shadowBlur: 8, shadowColor: 'rgba(190,18,60,0.28)' },
-              label: { fontSize: 12.5, fontWeight: 'bold', color: '#fff', lineHeight: 17, offset: [0, -4] }
+              symbolSize: 13,
+              itemStyle: { color: '#e11d48', borderColor: '#fff', borderWidth: 3, shadowBlur: 6, shadowColor: 'rgba(225,29,72,0.4)' },
+              label: {
+                show: true,
+                position: 'bottom',
+                distance: 10,
+                formatter: '▲ 2020 死亡交叉\n出生 16.5萬 ＜ 死亡 17.3萬',
+                color: '#be123c',
+                fontSize: 13,
+                fontWeight: 'bold',
+                lineHeight: 18,
+                backgroundColor: 'rgba(255, 255, 255, 0.96)',
+                borderColor: '#e11d48',
+                borderWidth: 1.5,
+                borderRadius: 8,
+                padding: [6, 10],
+                shadowBlur: 8,
+                shadowColor: 'rgba(15, 23, 42, 0.12)'
+              }
             },
             {
               name: '跌破十萬點位',
               coord: ['2026(推估)', 9.44],
               symbol: 'circle',
-              symbolSize: 12,
-              itemStyle: { color: '#b91c1c', borderColor: '#fff', borderWidth: 2.5 },
-              label: { show: false }
-            },
-            {
-              name: '跌破十萬氣球',
-              coord: ['2026(推估)', 9.44],
-              symbol: 'path://M10,0 H122 A10,10 0 0 1 132,10 V36 A10,10 0 0 1 122,46 H74 L66,58 L58,46 H10 A10,10 0 0 1 0,36 V10 A10,10 0 0 1 10,0 Z',
-              symbolSize: [128, 52],
-              symbolOffset: [-12, -32],
-              value: '2026 推估\n僅 9.44 萬人',
-              itemStyle: { color: '#b91c1c', shadowBlur: 8, shadowColor: 'rgba(185,28,28,0.28)' },
-              label: { fontSize: 12.5, fontWeight: 'bold', color: '#fff', lineHeight: 16, offset: [0, -4] }
+              symbolSize: 13,
+              itemStyle: { color: '#b91c1c', borderColor: '#fff', borderWidth: 3, shadowBlur: 6, shadowColor: 'rgba(185,28,28,0.4)' },
+              label: {
+                show: true,
+                position: 'top',
+                distance: 10,
+                offset: [-18, 0],
+                formatter: '▼ 2026 推估僅 9.44 萬人',
+                color: '#991b1b',
+                fontSize: 13,
+                fontWeight: 'bold',
+                backgroundColor: 'rgba(255, 255, 255, 0.96)',
+                borderColor: '#dc2626',
+                borderWidth: 1.5,
+                borderRadius: 8,
+                padding: [5, 10],
+                shadowBlur: 8,
+                shadowColor: 'rgba(15, 23, 42, 0.12)'
+              }
             }
           ]
         },
