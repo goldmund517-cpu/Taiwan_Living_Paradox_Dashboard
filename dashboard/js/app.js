@@ -1,11 +1,12 @@
 // ============================================================================
 // dashboard/js/app.js
 // 台灣薪資背離、生活成本壓迫與人口死亡交叉大趨勢戰情室
-// 包含：四大頂部動態概觀跳動球動畫 + 四大趨勢分頁 ECharts 視覺化邏輯（大字體高對比版）
+// 包含：五大趨勢分頁 ECharts 視覺化 + 1980-2026 出生斷崖時間推進模擬器
 // ============================================================================
 
-let chartGrandCross, chartWage, chartTornado, chartGlobal;
+let chartGrandCross, chartWage, chartBirthDomino, chartTornado, chartGlobal;
 let isTornadoPlaying = false;
+let currentDominoSimYear = 2026;
 
 // ----------------------------------------------------
 // 頂部四大 KPI 數值滾動動畫 (0 ➔ 目標值)
@@ -42,7 +43,7 @@ function animateCounters() {
 }
 
 // ----------------------------------------------------
-// Tab 分頁切換邏輯（配合深海藍頂部導覽列的高對比亮橘按鈕）
+// Tab 分頁切換邏輯（5 個分頁）
 // ----------------------------------------------------
 function switchTab(index) {
   document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
@@ -63,20 +64,21 @@ function switchTab(index) {
   setTimeout(() => {
     if (index === 0 && chartGrandCross) chartGrandCross.resize();
     if (index === 1 && chartWage) chartWage.resize();
-    if (index === 2 && chartTornado) chartTornado.resize();
-    if (index === 3 && chartGlobal) chartGlobal.resize();
+    if (index === 2 && chartBirthDomino) chartBirthDomino.resize();
+    if (index === 3 && chartTornado) chartTornado.resize();
+    if (index === 4 && chartGlobal) chartGlobal.resize();
   }, 80);
 }
 
 // ----------------------------------------------------
-// 1. Tab 0：終局死亡交叉 (The Grand Cross 2000–2025)
+// 1. Tab 0：終局死亡交叉 (白話改版：累計漲幅 % vs 出生/死亡人數)
 // ----------------------------------------------------
 function initGrandCross() {
   const dom = document.getElementById('chart-grand-cross');
   if (!dom) return;
   chartGrandCross = echarts.init(dom);
 
-  const yearsMacro = ['2000', '2004', '2008', '2012', '2016', '2020', '2024/25'];
+  const yearsMacro = ['2000', '2004', '2008', '2012', '2016', '2020', '2024', '2025', '2026(推估)'];
 
   const option = {
     tooltip: {
@@ -86,10 +88,10 @@ function initGrandCross() {
       textStyle: { color: '#f8fafc', fontSize: 14 }
     },
     legend: {
-      data: ['實質成屋房價指數 (2000=100)', '實質中位數薪資指數 (2000=100)', '年出生人數 (萬人)', '年死亡人數 (萬人)'],
+      data: ['房價累計漲幅（比2000年）', '實質薪資累計漲幅（扣通膨後）', '每年出生人數 (萬人)', '每年死亡人數 (萬人)'],
       bottom: 0,
-      textStyle: { fontSize: 14, fontWeight: 'bold', color: '#1e293b' },
-      itemWidth: 28,
+      textStyle: { fontSize: 13, fontWeight: 'bold', color: '#1e293b' },
+      itemWidth: 26,
       itemHeight: 14
     },
     grid: { left: '7%', right: '7%', top: '12%', bottom: '16%' },
@@ -97,56 +99,64 @@ function initGrandCross() {
       type: 'category',
       data: yearsMacro,
       axisLine: { lineStyle: { color: '#64748b', width: 1.5 } },
-      axisLabel: { color: '#0f172a', fontSize: 14, fontWeight: 'bold' }
+      axisLabel: { color: '#0f172a', fontSize: 13, fontWeight: 'bold' }
     },
     yAxis: [
       {
         type: 'value',
-        name: '實質指數 (基準 2000=100)',
-        min: 80,
-        max: 340,
+        name: '2000年以來累計漲幅 (%)',
+        min: -20,
+        max: 240,
         nameTextStyle: { color: '#0f172a', fontSize: 14, fontWeight: 'bold' },
-        axisLabel: { color: '#1e293b', fontSize: 13, fontWeight: 'bold' },
+        axisLabel: {
+          color: '#1e293b',
+          fontSize: 13,
+          fontWeight: 'bold',
+          formatter: val => (val > 0 ? `+${val}%` : `${val}%`)
+        },
         splitLine: { lineStyle: { color: '#e2e8f0' } }
       },
       {
         type: 'value',
-        name: '人口數 (萬人)',
-        min: 10,
+        name: '每年出生 / 死亡 (萬人)',
+        min: 5,
         max: 35,
         nameTextStyle: { color: '#0f172a', fontSize: 14, fontWeight: 'bold' },
-        axisLabel: { color: '#1e293b', fontSize: 13, fontWeight: 'bold' },
+        axisLabel: { color: '#1e293b', fontSize: 13, fontWeight: 'bold', formatter: '{value} 萬' },
         splitLine: { show: false }
       }
     ],
     series: [
       {
-        name: '實質成屋房價指數 (2000=100)',
+        name: '房價累計漲幅（比2000年）',
         type: 'line',
-        data: [100, 118, 162, 215, 235, 282, 318],
+        data: [0, 18, 62, 115, 135, 182, 218, 220, 220],
         itemStyle: { color: '#e11d48' },
         lineStyle: { width: 4 },
         symbolSize: 8,
-        smooth: true
+        smooth: true,
+        tooltip: { valueFormatter: val => `+${val}%` }
       },
       {
-        name: '實質中位數薪資指數 (2000=100)',
+        name: '實質薪資累計漲幅（扣通膨後）',
         type: 'line',
-        data: [100, 101.5, 99.8, 98.4, 100.8, 101.4, 101.2],
+        data: [0, 1.5, -0.2, -1.6, 0.8, 1.4, 1.2, 1.2, 1.2],
         itemStyle: { color: '#0284c7' },
         lineStyle: { width: 4 },
         symbolSize: 8,
-        smooth: true
+        smooth: true,
+        tooltip: { valueFormatter: val => (val >= 0 ? `+${val}%` : `${val}%`) }
       },
       {
-        name: '年出生人數 (萬人)',
+        name: '每年出生人數 (萬人)',
         type: 'line',
         yAxisIndex: 1,
-        data: [30.5, 21.6, 19.8, 22.9, 20.8, 16.5, 13.4],
+        data: [30.5, 21.6, 19.8, 22.9, 20.8, 16.5, 13.49, 10.78, 9.44],
         itemStyle: { color: '#334155' },
         lineStyle: { width: 3.5, type: 'dashed' },
         symbolSize: 8,
         smooth: true,
+        tooltip: { valueFormatter: val => `${val} 萬人` },
         markPoint: {
           symbolSize: 78,
           data: [
@@ -156,6 +166,13 @@ function initGrandCross() {
               value: '2020 死亡交叉\n(生不如死)',
               itemStyle: { color: '#be123c' },
               label: { fontSize: 12, fontWeight: 'bold', color: '#fff', lineHeight: 15 }
+            },
+            {
+              name: '跌破十萬',
+              coord: ['2026(推估)', 9.44],
+              value: '9.4 萬\n創歷史新低',
+              itemStyle: { color: '#b91c1c' },
+              label: { fontSize: 11, fontWeight: 'bold', color: '#fff', lineHeight: 14 }
             }
           ]
         },
@@ -163,18 +180,19 @@ function initGrandCross() {
           silent: true,
           symbol: 'none',
           lineStyle: { color: '#e11d48', type: 'dotted', width: 2 },
-          data: [{ xAxis: '2020', label: { formatter: '2020 人口自然負增長轉折', position: 'insideEndTop', color: '#be123c', fontSize: 13, fontWeight: 'bold' } }]
+          data: [{ xAxis: '2020', label: { formatter: '2020 出生低於死亡', position: 'insideEndTop', color: '#be123c', fontSize: 13, fontWeight: 'bold' } }]
         }
       },
       {
-        name: '年死亡人數 (萬人)',
+        name: '每年死亡人數 (萬人)',
         type: 'line',
         yAxisIndex: 1,
-        data: [12.6, 13.5, 14.3, 15.4, 17.2, 17.3, 20.2],
+        data: [12.6, 13.5, 14.3, 15.4, 17.2, 17.3, 20.2, 20.5, 20.8],
         itemStyle: { color: '#64748b' },
         lineStyle: { width: 2.5, type: 'dotted' },
         symbolSize: 6,
-        smooth: true
+        smooth: true,
+        tooltip: { valueFormatter: val => `${val} 萬人` }
       }
     ]
   };
@@ -334,7 +352,300 @@ function initWageDisconnect() {
 }
 
 // ----------------------------------------------------
-// 3. Tab 2：年齡結構動態變形：龍捲風動態金字塔 (1990–2045)
+// 3. Tab 2：1980–2026 出生人數斷崖 ✕ 產業骨牌與時間推進器
+// ----------------------------------------------------
+const birthHistory = [
+  { year: 1980, births: 413881 }, { year: 1981, births: 414069 }, { year: 1982, births: 405263 },
+  { year: 1983, births: 383439 }, { year: 1984, births: 371008 }, { year: 1985, births: 346208 },
+  { year: 1986, births: 309230 }, { year: 1987, births: 314024 }, { year: 1988, births: 342031 },
+  { year: 1989, births: 315299 }, { year: 1990, births: 335618 }, { year: 1991, births: 321932 },
+  { year: 1992, births: 321632 }, { year: 1993, births: 325613 }, { year: 1994, births: 322938 },
+  { year: 1995, births: 329581 }, { year: 1996, births: 325545 }, { year: 1997, births: 326002 },
+  { year: 1998, births: 271450 }, { year: 1999, births: 283661 }, { year: 2000, births: 305312 },
+  { year: 2001, births: 260354 }, { year: 2002, births: 247530 }, { year: 2003, births: 227070 },
+  { year: 2004, births: 216419 }, { year: 2005, births: 205854 }, { year: 2006, births: 204459 },
+  { year: 2007, births: 204414 }, { year: 2008, births: 198733 }, { year: 2009, births: 191310 },
+  { year: 2010, births: 166886 }, { year: 2011, births: 196627 }, { year: 2012, births: 229481 },
+  { year: 2013, births: 199113 }, { year: 2014, births: 210383 }, { year: 2015, births: 213598 },
+  { year: 2016, births: 208440 }, { year: 2017, births: 193844 }, { year: 2018, births: 181601 },
+  { year: 2019, births: 177767 }, { year: 2020, births: 165249 }, { year: 2021, births: 153820 },
+  { year: 2022, births: 138986 }, { year: 2023, births: 135571 }, { year: 2024, births: 134856 },
+  { year: 2025, births: 107812 }, { year: 2026, births: 94373 }
+];
+
+const dominoMetaByYear = {
+  2026: {
+    buyersCount: '351 萬人',
+    buyersDelta: '基準年份',
+    buyersDeltaClass: 'bg-sky-200/80 text-sky-900',
+    buyersDesc: '由 1986–1996 年出生世代撐場（每年出生 31～34 萬人），是目前房市最後一波大剛需。',
+    seniorsCount: '315 萬人',
+    seniorsRatio: '老人 / 買房主力 ≈ 0.9 倍',
+    seniorsDesc: '青壯買房人數還略多於 60–70 歲退休族群，社會還能勉強撐住扶養與房市接盤。',
+    impactDesc: '【月中、婦產科、幼稚園】2024 年 13.5 萬 ➔ 2025 年 10.8 萬 ➔ 2026 年僅約 9.4 萬人，兩年業績直接蒸發 3 成！',
+    tornadoIdx: 4 // 2025
+  },
+  2036: {
+    buyersCount: '247 萬人',
+    buyersDelta: '比 2026 年少 30% (-104 萬)',
+    buyersDeltaClass: 'bg-amber-200 text-amber-950',
+    buyersDesc: '輪到 1996–2006 年出生的人（每年剩 20～30 萬），買房主力直接少掉近三分之一！',
+    seniorsCount: '372 萬人',
+    seniorsRatio: '老人 / 買房主力 ≈ 1.5 倍',
+    seniorsDesc: '當年 40～50 歲世代開始大量步入退休，60–70 歲老人反超買房主力 125 萬人。',
+    impactDesc: '【國高中、大學、補教與工讀生市場】少子化海嘯正式灌進大學與服務業打工族，私校退場與餐飲缺工全面爆發。',
+    tornadoIdx: 5 // 2035推估
+  },
+  2046: {
+    buyersCount: '220 萬人',
+    buyersDelta: '比 2026 年少 37% (-131 萬)',
+    buyersDeltaClass: 'bg-rose-200 text-rose-950',
+    buyersDesc: '輪到 2006–2016 年出生的人當 30–40 歲（每年約 19～21 萬），剛需規模較今日縮水近四成。',
+    seniorsCount: '382 萬人',
+    seniorsRatio: '老人 / 買房主力 ≈ 1.7 倍',
+    seniorsDesc: '現在的 40 歲（1986 世代，31～41 萬人/年）已經全部變成 60 歲退休老人，照護與賣房壓力劇增。',
+    impactDesc: '【科技業新鮮人與房地產首購族】職場新血枯竭，沒有足夠年輕人接盤老房，蛋白與蛋殼區房市進入長期緩崩。',
+    tornadoIdx: 6 // 2045推估
+  },
+  2056: {
+    buyersCount: '154 萬人',
+    buyersDelta: '比 2026 年暴減 56% (-197 萬)',
+    seniorsRatio: '老人 / 買房主力 ≈ 2.3 倍',
+    buyersDeltaClass: 'bg-rose-600 text-white',
+    buyersDesc: '輪到 2016–2026 年出生的人買房！當年 30 歲族群就是 2026 年出生的 9.4 萬人，比現在少掉超過一半！',
+    seniorsCount: '351 萬人',
+    seniorsDesc: '現在 30–40 歲的 351 萬人全部變成 60–70 歲老人，退休族群是年輕買房主力的兩倍以上！',
+    impactDesc: '【全體產業與房地產終局考驗】今天婦產科少掉的 3 成嬰兒，正式變成 30 年後買房主力腰斬的現實。',
+    tornadoIdx: 6 // 2045推估
+  }
+};
+
+function getIndustryTag(birthYear, simYear) {
+  const age = simYear - birthYear;
+  if (age <= 4) return '月中、婦產科、幼稚園';
+  if (age <= 17) return '小學／國高中／補教遊樂園';
+  if (age <= 21) return '大學／工讀生';
+  if (age <= 29) return '新鮮の肝（初入職場）';
+  if (age <= 40) return '🔥 30～40歲買房成家主力';
+  if (age <= 59) return '職場中堅／三明治世代';
+  return '👴 60歲以上退休高齡族';
+}
+
+function initBirthDomino() {
+  const dom = document.getElementById('chart-birth-domino');
+  if (!dom) return;
+  chartBirthDomino = echarts.init(dom);
+  renderBirthDominoChart(currentDominoSimYear);
+}
+
+function renderBirthDominoChart(simYear) {
+  if (!chartBirthDomino) return;
+
+  const buyerStart = simYear - 40;
+  const buyerEnd = simYear - 30;
+  const seniorStart = simYear - 70;
+  const seniorEnd = simYear - 60;
+
+  const categories = birthHistory.map(d => (d.year === 2026 ? '2026(推估)' : `${d.year}`));
+  const seriesData = birthHistory.map(d => {
+    let color = '#60a5fa';
+    if (d.year >= buyerStart && d.year <= buyerEnd) {
+      color = '#0284c7'; // 該年份 30-40 歲買房主力：深天藍高亮
+    } else if (d.year >= seniorStart && d.year <= seniorEnd) {
+      color = '#d97706'; // 該年份 60-70 歲退休族群：琥珀金高亮
+    } else if (d.year >= 2022) {
+      color = '#e11d48'; // 2022-2026 近五年斷崖：玫瑰紅
+    } else if (d.year >= 2010 && d.year < 2022) {
+      color = '#93c5fd';
+    }
+    return {
+      value: d.births,
+      itemStyle: { color, borderRadius: [3, 3, 0, 0] }
+    };
+  });
+
+  const option = {
+    tooltip: {
+      trigger: 'axis',
+      axisPointer: { type: 'shadow' },
+      backgroundColor: 'rgba(15, 23, 42, 0.95)',
+      borderColor: '#f59e0b',
+      textStyle: { color: '#f8fafc', fontSize: 14 },
+      formatter: params => {
+        const idx = params[0].dataIndex;
+        const row = birthHistory[idx];
+        const ageInSim = simYear - row.year;
+        const tag = getIndustryTag(row.year, simYear);
+        return `
+          <div style="font-weight:800;font-size:15px;color:#fcd34d;margin-bottom:5px;">
+            ${row.year === 2026 ? '2026 年 (推估)' : `${row.year} 年出生世代`}
+          </div>
+          <div>當年出生人數：<b>${row.births.toLocaleString()} 人</b>（約 ${(row.births / 10000).toFixed(2)} 萬人）</div>
+          <div>在 <b>${simYear} 年</b> 時的年齡：<b>${ageInSim} 歲</b></div>
+          <div style="margin-top:4px;color:#38bdf8;font-weight:bold;">對應階段：${tag}</div>
+        `;
+      }
+    },
+    grid: { left: '7%', right: '4%', top: '14%', bottom: '15%' },
+    xAxis: {
+      type: 'category',
+      data: categories,
+      axisLine: { lineStyle: { color: '#64748b', width: 1.5 } },
+      axisLabel: {
+        color: '#0f172a',
+        fontSize: 12,
+        fontWeight: 'bold',
+        interval: 2
+      }
+    },
+    yAxis: {
+      type: 'value',
+      name: '每年出生人數 (人)',
+      min: 60000,
+      max: 440000,
+      nameTextStyle: { color: '#0f172a', fontSize: 14, fontWeight: 'bold' },
+      axisLabel: {
+        color: '#1e293b',
+        fontSize: 12,
+        fontWeight: 'bold',
+        formatter: val => `${(val / 10000).toFixed(0)} 萬`
+      },
+      splitLine: { lineStyle: { color: '#e2e8f0' } }
+    },
+    series: [
+      {
+        name: '每年出生人數',
+        type: 'bar',
+        data: seriesData,
+        barMaxWidth: 18,
+        markLine: {
+          silent: true,
+          symbol: ['none', 'arrow'],
+          symbolSize: 12,
+          lineStyle: { color: '#e11d48', width: 3, type: 'solid' },
+          data: [
+            [
+              { coord: ['2002', 270000] },
+              {
+                coord: ['2010', 195000],
+                label: {
+                  show: true,
+                  position: 'middle',
+                  formatter: '第 1 次崩跌',
+                  color: '#be123c',
+                  fontSize: 14,
+                  fontWeight: 'bold',
+                  backgroundColor: 'rgba(255,255,255,0.88)',
+                  padding: [3, 6],
+                  borderRadius: 4
+                }
+              }
+            ],
+            [
+              { coord: ['2017', 220000] },
+              {
+                coord: ['2026(推估)', 125000],
+                label: {
+                  show: true,
+                  position: 'middle',
+                  formatter: '第 2 次加速崩跌',
+                  color: '#be123c',
+                  fontSize: 14,
+                  fontWeight: 'bold',
+                  backgroundColor: 'rgba(255,255,255,0.88)',
+                  padding: [3, 6],
+                  borderRadius: 4
+                }
+              }
+            ]
+          ]
+        }
+      }
+    ]
+  };
+
+  chartBirthDomino.setOption(option, true);
+}
+
+function setDominoYear(simYear) {
+  currentDominoSimYear = simYear;
+  const meta = dominoMetaByYear[simYear];
+  if (!meta) return;
+
+  // 更新按鈕外觀
+  document.querySelectorAll('.domino-yr-btn').forEach(btn => {
+    btn.classList.remove('bg-sky-600', 'text-white', 'shadow-sm');
+    btn.classList.add('text-slate-700');
+  });
+  const activeBtn = document.getElementById(`domino-yr-${simYear}`);
+  if (activeBtn) {
+    activeBtn.classList.remove('text-slate-700');
+    activeBtn.classList.add('bg-sky-600', 'text-white', 'shadow-sm');
+  }
+
+  // 更新三張對照摘要卡
+  document.getElementById('domino-sim-year-label').innerText = `${simYear} 年`;
+  document.getElementById('domino-buyers-count').innerText = meta.buyersCount;
+  const deltaEl = document.getElementById('domino-buyers-delta');
+  deltaEl.innerText = meta.buyersDelta;
+  deltaEl.className = `text-xs sm:text-sm font-bold px-2 py-0.5 rounded ${meta.buyersDeltaClass}`;
+  document.getElementById('domino-buyers-desc').innerText = meta.buyersDesc;
+  document.getElementById('domino-seniors-count').innerText = meta.seniorsCount;
+  document.getElementById('domino-seniors-ratio').innerText = meta.seniorsRatio;
+  document.getElementById('domino-seniors-desc').innerText = meta.seniorsDesc;
+  document.getElementById('domino-impact-desc').innerText = meta.impactDesc;
+
+  // 更新下方 6 格產業骨牌的年齡推移（+0 / +10 / +20 / +30 歲）
+  const offset = simYear - 2026;
+  const strip = document.getElementById('domino-industry-strip');
+  if (strip) {
+    const cohorts = [
+      { born: '1980–1986 生', baseMin: 40, baseMax: 46, bg: 'bg-purple-50 border-purple-200', titleColor: 'text-purple-800', badgeBg: 'bg-purple-600' },
+      { born: '1987–1996 生', baseMin: 30, baseMax: 39, bg: 'bg-indigo-50 border-indigo-200', titleColor: 'text-indigo-800', badgeBg: 'bg-indigo-600' },
+      { born: '1997–2004 生', baseMin: 22, baseMax: 29, bg: 'bg-slate-100 border-slate-300', titleColor: 'text-slate-700', badgeBg: 'bg-slate-700' },
+      { born: '2005–2008 生', baseMin: 18, baseMax: 21, bg: 'bg-amber-50 border-amber-300', titleColor: 'text-amber-800', badgeBg: 'bg-amber-600' },
+      { born: '2009–2021 生', baseMin: 5, baseMax: 17, bg: 'bg-emerald-50 border-emerald-300', titleColor: 'text-emerald-800', badgeBg: 'bg-emerald-600' },
+      { born: '2022–2026 生', baseMin: 0, baseMax: 4, bg: 'bg-rose-50 border-2 border-rose-400', titleColor: 'text-rose-800', badgeBg: 'bg-rose-600' }
+    ];
+    strip.innerHTML = cohorts.map(c => {
+      const aMin = c.baseMin + offset;
+      const aMax = c.baseMax + offset;
+      let role = '職場中堅';
+      if (aMax <= 4) role = '月中／婦產／幼教';
+      else if (aMax <= 17) role = '補教業／遊樂園';
+      else if (aMax <= 21) role = '大學／工讀生';
+      else if (aMax <= 29) role = '新鮮の肝／職場';
+      else if (aMax <= 40) role = '🔥 買房剛需主力';
+      else if (aMin >= 60) role = '👴 退休高齡族';
+      else if (aMax >= 60) role = '初老／退休交接';
+      return `
+        <div class="${c.bg} border rounded-xl p-3 text-center">
+          <div class="text-xs font-extrabold ${c.titleColor}">${c.born}</div>
+          <div class="text-sm font-black text-slate-900 mt-0.5">${aMin}～${aMax} 歲</div>
+          <div class="mt-1 text-xs font-bold ${c.badgeBg} text-white rounded px-2 py-0.5 inline-block">${role}</div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  renderBirthDominoChart(simYear);
+}
+
+function jumpToMatchingTornado() {
+  const meta = dominoMetaByYear[currentDominoSimYear];
+  switchTab(3);
+  if (chartTornado && meta) {
+    setTimeout(() => {
+      chartTornado.dispatchAction({
+        type: 'timelineChange',
+        currentIndex: meta.tornadoIdx
+      });
+    }, 150);
+  }
+}
+
+// ----------------------------------------------------
+// 4. Tab 3：年齡結構動態變形：龍捲風動態金字塔 (1990–2045)
 // ----------------------------------------------------
 function initPopulationTornado() {
   const dom = document.getElementById('chart-population-tornado');
@@ -349,13 +660,13 @@ function initPopulationTornado() {
   const timelineYears = ['1990', '2000', '2010', '2020', '2025', '2035推估', '2045推估'];
 
   const medianAgeMeta = {
-    '1990':     { age: 27.0, groupIdx: '25-29', shape: '穩固正金字塔' },
-    '2000':     { age: 32.1, groupIdx: '30-34', shape: '標準鐘型過渡' },
-    '2010':     { age: 37.4, groupIdx: '35-39', shape: '青壯中階膨脹' },
-    '2020':     { age: 42.7, groupIdx: '40-44', shape: '少子化底座收縮' },
-    '2025':     { age: 44.8, groupIdx: '40-44', shape: '洋蔥型劇烈凹陷' },
-    '2035推估': { age: 51.2, groupIdx: '50-54', shape: '頭重腳輕失衡' },
-    '2045推估': { age: 57.1, groupIdx: '55-59', shape: '懸空倒三角龍捲風' }
+    '1990':     { age: 27.0, groupIdx: '25-29', shape: '穩固正金字塔', prime30s: '333 萬人', senior60s: '111 萬人' },
+    '2000':     { age: 32.1, groupIdx: '30-34', shape: '標準鐘型過渡', prime30s: '365 萬人', senior60s: '126 萬人' },
+    '2010':     { age: 37.4, groupIdx: '35-39', shape: '青壯中階膨脹', prime30s: '396 萬人', senior60s: '171 萬人' },
+    '2020':     { age: 42.7, groupIdx: '40-44', shape: '少子化底座收縮', prime30s: '359 萬人', senior60s: '261 萬人' },
+    '2025':     { age: 44.8, groupIdx: '40-44', shape: '洋蔥型劇烈凹陷', prime30s: '325 萬人', senior60s: '296 萬人' },
+    '2035推估': { age: 51.2, groupIdx: '50-54', shape: '頭重腳輕失衡', prime30s: '243 萬人', senior60s: '322 萬人' },
+    '2045推估': { age: 57.1, groupIdx: '55-59', shape: '懸空倒三角龍捲風', prime30s: '182 萬人', senior60s: '340 萬人' }
   };
 
   const pyramidData = {
@@ -498,8 +809,12 @@ function initPopulationTornado() {
     const meta = medianAgeMeta[activeYear];
     const displaySpan = document.getElementById('current-timeline-year');
     const medianSpan = document.getElementById('current-median-age');
+    const primeSpan = document.getElementById('tornado-cohort-prime');
+    const seniorSpan = document.getElementById('tornado-cohort-senior');
     if (displaySpan) displaySpan.innerText = `${activeYear} 年`;
     if (medianSpan && meta) medianSpan.innerText = `${meta.age} 歲`;
+    if (primeSpan && meta) primeSpan.innerText = meta.prime30s;
+    if (seniorSpan && meta) seniorSpan.innerText = meta.senior60s;
   });
 
   chartTornado.on('timelineplaychanged', params => {
@@ -533,7 +848,7 @@ function updatePlayBtnUI() {
 }
 
 // ----------------------------------------------------
-// 4. Tab 3：東亞掉速競技場：8 個代表經濟體生育率墜落對比 (2000–2025)
+// 5. Tab 4：東亞掉速競技場 (白話改版：平均每位女性一生生幾個小孩)
 // ----------------------------------------------------
 function initGlobalTFR() {
   const dom = document.getElementById('chart-global-tfr');
@@ -547,14 +862,15 @@ function initGlobalTFR() {
       trigger: 'axis',
       backgroundColor: 'rgba(15, 23, 42, 0.95)',
       borderColor: '#f59e0b',
-      textStyle: { color: '#f8fafc', fontSize: 14 }
+      textStyle: { color: '#f8fafc', fontSize: 14 },
+      valueFormatter: val => `平均生 ${val} 個小孩`
     },
     legend: {
       data: ['台灣 (焦點)', '韓國', '新加坡', '香港', '日本', '中國大陸', '美國', 'OECD平均'],
       bottom: 0,
       textStyle: { fontSize: 13, fontWeight: 'bold', color: '#1e293b' }
     },
-    grid: { left: '7%', right: '7%', top: '12%', bottom: '16%' },
+    grid: { left: '8%', right: '7%', top: '12%', bottom: '16%' },
     xAxis: {
       type: 'category',
       data: tfrYears,
@@ -563,11 +879,11 @@ function initGlobalTFR() {
     },
     yAxis: {
       type: 'value',
-      name: '總生育率 (TFR)',
+      name: '平均每位女性生幾個小孩',
       min: 0.5,
-      max: 2.2,
+      max: 2.3,
       nameTextStyle: { color: '#0f172a', fontSize: 14, fontWeight: 'bold' },
-      axisLabel: { color: '#1e293b', fontSize: 13, fontWeight: 'bold' },
+      axisLabel: { color: '#1e293b', fontSize: 13, fontWeight: 'bold', formatter: '{value} 個' },
       splitLine: { lineStyle: { type: 'dashed', color: '#cbd5e1' } }
     },
     series: [
@@ -583,10 +899,30 @@ function initGlobalTFR() {
         markLine: {
           silent: true,
           symbol: 'none',
-          lineStyle: { color: '#64748b', type: 'dotted', width: 2 },
+          lineStyle: { color: '#475569', type: 'dotted', width: 2 },
           data: [
-            { yAxis: 2.1, label: { formatter: '人口替代水準 (TFR = 2.1)', position: 'insideEndTop', color: '#334155', fontSize: 13, fontWeight: 'bold' } },
-            { yAxis: 1.0, label: { formatter: '超低生育率警戒線 (TFR = 1.0)', position: 'insideEndBottom', color: '#be123c', fontSize: 13, fontWeight: 'bold' } }
+            {
+              yAxis: 2.1,
+              lineStyle: { color: '#059669', width: 2.5, type: 'dashed' },
+              label: {
+                formatter: '1 對夫妻至少要生 2 個小孩，人口才不會變少（2.1 人平衡線）',
+                position: 'insideEndTop',
+                color: '#065f46',
+                fontSize: 13,
+                fontWeight: 'bold'
+              }
+            },
+            {
+              yAxis: 1.0,
+              lineStyle: { color: '#e11d48', width: 2.5, type: 'dashed' },
+              label: {
+                formatter: '生不到 1 個小孩（每過一代人口直接腰斬！）',
+                position: 'insideEndBottom',
+                color: '#be123c',
+                fontSize: 13,
+                fontWeight: 'bold'
+              }
+            }
           ]
         }
       },
@@ -666,12 +1002,14 @@ window.addEventListener('DOMContentLoaded', () => {
   animateCounters();
   initGrandCross();
   initWageDisconnect();
+  initBirthDomino();
   initPopulationTornado();
   initGlobalTFR();
 
   window.addEventListener('resize', () => {
     if (chartGrandCross) chartGrandCross.resize();
     if (chartWage) chartWage.resize();
+    if (chartBirthDomino) chartBirthDomino.resize();
     if (chartTornado) chartTornado.resize();
     if (chartGlobal) chartGlobal.resize();
   });
